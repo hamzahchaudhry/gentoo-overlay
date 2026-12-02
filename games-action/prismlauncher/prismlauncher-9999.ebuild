@@ -63,6 +63,7 @@ BDEPEND="
 "
 
 PATCHES=(
+	"${FILESDIR}/prismlauncher-9999-qfileinfo.patch"
 	"${FILESDIR}/${PN}-11.0.2-fortify-source-redef.patch"
 )
 
