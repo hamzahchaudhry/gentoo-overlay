@@ -1,0 +1,19 @@
+#!/bin/sh
+
+set -eu
+mx="${STM32CubeMX_PATH:-/opt/stm32cubemx}"
+
+# use xdg for config and cache, fake home for cubemx data
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/stm32cubemx"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}/stm32cubemx"
+export HOME="${XDG_DATA_HOME:-$HOME/.local/share}/stm32cubemx/home"
+export TMPDIR="$XDG_CACHE_HOME"
+mkdir -p "$TMPDIR" "$XDG_CONFIG_HOME/java-prefs" "$HOME"
+
+# pass the same java paths to the updater
+export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-Duser.home=\"$HOME\" -Djava.io.tmpdir=\"$TMPDIR\" -Djava.util.prefs.userRoot=\"$XDG_CONFIG_HOME/java-prefs\""
+"$mx/jre/bin/java" -jar "$mx/STM32CubeMX" "$@"
+
+# delete firmware zips after cubemx exits
+repo="$HOME/STM32Cube/Repository"
+[ ! -d "$repo" ] || find "$repo" -maxdepth 1 -type f -name 'stm32cube_fw_*.zip' -delete
